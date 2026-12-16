@@ -1,4 +1,4 @@
-o# Overview
+# Overview
 In this stage of the project, we gave our two selected models, ChatGPT GPT-6.3 Astra-Light (ChatGPT+) and DeepSeek-V4.1-Flash-1241 (free version), the same prompt (see prompts/step-3/direct-prediction-comparison_prompt- 01 and 02 for full prompt). The first prompt (-01) consisted of giving the scope, context and the goal of the task at hand, as well as the specific requested output and format, and the training dataset. After a first answer from the LLM, we sent the second prompt (-02) along with the testing data. The LLM then presented its direct predictions of the ckd_diagnosis in a csv and GitHub format. On our side, we gathered the predictions of both models and plugged the results in the existing table calculating and displaying the F1-score, the macro F1-score, the accuracy, the precision, and the recall of each model. 
 
 ## Overall Comparison
