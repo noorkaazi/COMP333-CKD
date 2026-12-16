@@ -1,1 +1,5 @@
+**Prompt 3 on Feature Selection**
 
+Continue with the data preparation pipeline for the three CKD datasets. Data cleaning and transformation have been addressed. Now focus exclusively on feature selection. Analyze which attributes should be retained or excluded based on their availability, compatibility across datasets, missingness, redundancy, predictive relevance, and potential for data leakage. Recommend appropriate statistical methods to support feature selection and explain how their results should be interpreted. Distinguish between features that are compatible across sources and features that are demonstrably useful for predicting a particular target. Provide Python code suitable for Google Colab to perform the proposed analyses, including visualizations and numerical summaries where appropriate.
+
+Justify your recommendations and explain how the selected features could be evaluated during modeling. Do not invent statistical results or assume that the three target variables are equivalent.
