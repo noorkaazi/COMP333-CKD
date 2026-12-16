@@ -2,7 +2,9 @@
 
 ## Objective
 
+The purpose of this stage is to prepare the integrated chronic kidney disease (CKD) datasets from the data integration step for machine learning. This involves identifying and addressing data quality issues such as missing values, inconsistent encodings, invalid records, and potential outliers, then converting attributes into consistent formats, and selecting features that may be useful for prediction.
 
+Throughout this process, we are mindful of the differences between the three datasets and aim to preserve the meaning of the original data. We aim to avoid unsupported assumptions and any potential data leakage.
 
 | **LLM** | **Model Identification** |
 | --- | --- |
