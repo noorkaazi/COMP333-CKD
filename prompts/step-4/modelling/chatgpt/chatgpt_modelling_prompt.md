@@ -1,2 +1,0 @@
-### Prompt sent to ChatGPT
-I am working on a data analytics project focused on predicting whether a patient has chronic kidney disease (CKD) or not. Your role is to develop a modeling pipeline that I can use for this task. Please note that the train/test split has already been completed. I have also included an image detailing the features in the dataset. Additionally, I require that the model's accuracy be displayed as part of the output.
