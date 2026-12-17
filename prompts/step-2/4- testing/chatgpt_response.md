@@ -1,10 +1,4 @@
-# Response 1: Review of our Phase 1 testing phase
- 
-Responses to the six prompts in `prompts.md`. Written by Claude.
- 
----
- 
-## Response to Prompt 1: Size and reliability of the test set
+ ## Response to Prompt 1: Size and reliability of the test set
  
 With 40 test rows, 97.5% is a fragile number. Each patient is worth 2.5 percentage points, so one more mistake drops the score to 95% and two more to 92.5%.
  
