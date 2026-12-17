@@ -1,6 +1,6 @@
-## Prompt 1: Size and reliability of the test set
+## Prompt 1
  
-Our labelled data had 200 rows (128 CKD, 72 not CKD). We split it 80/20, stratified by the label:
+hey so for our CKD project we only had 200 labelled rows (128 ckd, 72 notckd) and we did an 80/20 split like this:
  
 ```python
 development, test = train_test_split(
@@ -11,18 +11,13 @@ development, test = train_test_split(
 )
 ```
  
-That left 40 test rows (26 CKD, 14 not CKD). Our Random Forest scored 97.5% accuracy on them, getting one patient wrong. We plan to report "97.5% accuracy" as our main result.
+so the test set ended up being 40 rows (26 ckd and 14 not ckd). our random forest got 97.5% accuracy on it, it only got one patient wrong. we were going to put 97.5% as our main result in the report. is that ok or is 40 rows too small to really trust it? how would you present it?
  
-How much can we trust this number, and how should we present it?
+## Prompt 2
  
----
+two people on our team wrote the modelling part with different chatbots. the logistic regression one (from chatgpt) only did 5 fold cross validation on the 160 training rows, it never got tested on the test set. it got 0.900 accuracy, 0.892 balanced accuracy, 0.92 recall and 0.97 roc auc.
  
-## Prompt 2: Comparing two models evaluated in different ways
- 
-Two team members generated modelling code with different chatbots:
- 
-- **Logistic Regression (from ChatGPT)** was evaluated only with 5-fold cross-validation on the 160 development rows. It was never scored on the test set. CV results: accuracy 0.900, balanced accuracy 0.892, recall 0.92, ROC-AUC 0.97.
-- **Random Forest (from DeepSeek)** was trained on the development rows and scored once on the 40 test rows, with no cross-validation:
+the random forest one (from deepseek) didn't do any cross validation, it just trained and then predicted on the test set:
  
 ```python
 pipeline = Pipeline([
@@ -34,13 +29,11 @@ y_pred = pipeline.predict(X_test)
 print(f"Accuracy: {accuracy_score(y_test, y_pred) * 100:.2f}%")
 ```
  
-Its test accuracy was 97.5%. We want to say Random Forest is our best model. Is that conclusion valid? How should testing be organised so the two models can be compared fairly?
+that gave 97.5%. can we just say random forest is better? if not how should we set up the testing so it's actually a fair comparison
  
----
+## Prompt 3
  
-## Prompt 3: Which metrics to report on the test set
- 
-For the Random Forest, we printed accuracy, a classification report and a confusion matrix. The labels were the strings "ckd" and "notckd":
+this is what we got for the random forest on the test set (labels are "ckd" and "notckd"):
  
 ```
               precision    recall  f1-score   support
@@ -53,15 +46,11 @@ Confusion Matrix:
  [ 1 13]]
 ```
  
-For the Logistic Regression, we reported accuracy, balanced accuracy, recall and ROC-AUC from cross-validation. Our project goal is to detect CKD.
+and for logistic regression we just had accuracy, balanced accuracy, recall and roc auc from the CV. the goal of the project is detecting ckd. what metrics should we actually be reporting on the test set? also is there anything confusing about how this output looks
  
-Which metrics should we report on the test set, and is anything about our current output ambiguous?
+## Prompt 4
  
----
- 
-## Prompt 4: Comparators and baselines on the test set
- 
-During cross-validation we compared Logistic Regression against a majority-class baseline:
+in the CV part we compared logistic regression to a majority class baseline:
  
 ```python
 models = {
@@ -70,18 +59,11 @@ models = {
 }
 ```
  
-The majority baseline scored 0.638 accuracy in CV. On the test set we did not include any comparator; we only reported the Random Forest's score. We also did not measure whether our data preparation steps (median imputation, scaling, choosing five features) changed the test result.
+the baseline got 0.638 accuracy. but on the test set we didn't compare to anything, we just reported the random forest score. we also never checked if our data prep (filling missing values with median, scaling, picking the 5 features) actually changed the test results. what should we be comparing against so the test score actually means something?
  
-What comparisons should our testing phase include so the test score is meaningful?
+## Prompt 5
  
----
- 
-## Prompt 5: Test design when we pool several datasets
- 
-In Phase 1 all 200 labelled rows came from a single dataset, and the split was stratified by label only. For the final project we will pool three datasets that each have a CKD yes/no label. Their CKD rates are very different: roughly 50%, 62% and over 90%. We will also want to show whether adding the third dataset helped.
- 
-How should we design the train/test split and the test evaluation for the pooled data?
+for phase 1 all our labelled rows were from one dataset so we only stratified by the label. for the final project we're combining 3 datasets that all have a ckd yes/no label, but the ckd rates are really different, around 50%, 62% and like 90%+ for the third one. we also want to show whether adding the third dataset actually helped or not. how should we do the train/test split and the testing for this?
  
 
-Does any of this compromise our test results? What rules should the testing phase follow?
  
