@@ -1,30 +1,19 @@
-After looking over the recommendations proposed by both ChatGPT and DeepSeek, here are the changes that were implemented directly in the Google Colab.
+After looking over the recommendations proposed by both ChatGPT and DeepSeek, here are the recommendations that were implemented directly in the Google Colab.
 
-1. Print additional dataframe information - ChatGPT
-ChatGPT proposed us to directly print which dataframe corresponds to which dataset file name for easier interpretation. We did this by adding these lines after every dataframe reads from its file:
-```
-dataset_info = {
-    "Dataset 1 - CKD Risk Disease Prediction": df1,
-    "Dataset 2 - CKD Dataset": df2,
-    "Dataset 3 - Bangladesh CKD": df3
-}
-```
-Since our dataframe variable names are numbered, printing the name of the file associated with each dataframe enhances readability, especially for users who are not familiar with the datasets.
+## Implemented Changes / Recommendations
+### 1. Minimal Prep Before Displaying
+- Standardize columns by removing possible whitespace. (ChatGPT)
+- Target column identification. (DeepSeek)
+    - Count occurrences.
+- Check uniqueness of (patient) ids of each dataset. (ChatGPT)
 
-2. Be more explicit in reason for removal of first 2 rows in Dataset 2 - ChatGPT
-ChatGPT recommended explicitly printing the first two rows to be removed, so that the user can see why they are not to be considered, since they are not patient data.  
+### 2. Display meaningful information
+- Display original shape (# rows and # columns). (ChatGPT)
+- Display list of all columns. (DeepSeek)
+- Display dataset structure using `.head()`. (DeepSeek)
 
-3. Print more information per dataframe/set and per column - DeepSeek
-We added these lines recommended by DeepSeek in the loop that iterates through the 3 dataframes:
-```
-miss = pd.DataFrame({
-        "dtype": df.dtypes,
-        "n_missing": df.isna().sum(),
-        "pct_missing": (df.isna().mean()*100).round(2),
-        "n_unique": df.nunique(dropna=True),
-    }).sort_values("pct_missing", ascending=False)
-    print(f"\n=== {i} ===")
-    display(miss)
-```
+## Overall
+The two LLMs provided a structured roadmap and strong foundation for the completion of the initial Data Discovery implementation. We used the recommended sections, particularly Dataset Inventory, Dataset Overview, Dataset Structure, Target Variable Exploration, and Initial Data Quality Assessment (see ChatGPT and DeepSeek responses in `prompts/step-2/0-data-discovery`), to determine which Python operations were needed. Each recommendation was translated into code to load the three datasets, inspect their dimensions and column names, display sample records, identify target columns, examine class distributions, and check for duplicate records and unique identifiers. Essentially, the recommendations established what needed to be investigated, while the Python code implemented how to investigate it.
 
-Overall, ChatGPT and DeepSeek have provided important feedback and modifications to the data discovery step. ChatGPT provided small meaningful changes, while DeepSeek fewer changes that would positively affect our implementation, but when it did, it explained it well and gave in-dept an analysis. The two models have their strengths, a combination of the two is best, especially for the stage of preliminary exploration. Using the models helped us have a deeper understanding of the datasets at hand, and display additional meaningful information for outside users.
+## Comparison
+DeepSeek provided an overview and a step-by-step, while ChatGPT went more in-dept with its analysis, and even provided some possible code snippets to use. Both LLMs were extremely valuable in the stage of data discovery, even if we decided to take a more brief route. They were both on the same track, and there was even some overlap in their recommendations, giving us more certainty and confidence when implementing this preliminary stage.
