@@ -24,4 +24,4 @@ Provide a CSV-formatted output that I can use in my Google Colab notebook.
 
 
 After generating the predictions, briefly explain the patterns you identified and any limitations of using direct LLM prediction for this numerical prediction task.
-I will independently evaluate your predictions against the actual ckd_diagnosis values using RMSE, MAE, and R².
+I will independently evaluate your predictions.
