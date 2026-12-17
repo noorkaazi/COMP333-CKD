@@ -82,25 +82,6 @@ In Phase 1 all 200 labelled rows came from a single dataset, and the split was s
  
 How should we design the train/test split and the test evaluation for the pooled data?
  
----
- 
-## Prompt 6: Keeping the test set unseen
- 
-Several steps in our Phase 1 notebook happened before the train/test split, on the full integrated table:
- 
-- median and mode imputation of age, hemoglobin, sodium, diabetes and hypertension
-- z-score outlier detection on age, hemoglobin and sodium
-- a correlation matrix used to decide which five features to keep
- 
-```python
-for col in ["age", "hemoglobin", "sodium"]:
-    median_val = clean_imputed[col].median()
-    clean_imputed[col] = clean_imputed[col].fillna(median_val)
- 
-correlation_matrix = clean[features].corr()
-```
- 
-The Random Forest was then trained and immediately scored on the test set in the same cell.
- 
+
 Does any of this compromise our test results? What rules should the testing phase follow?
  
