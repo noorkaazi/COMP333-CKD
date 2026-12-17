@@ -50,7 +50,7 @@ For each dataset, list per-column dtype and observed value ranges:
 - For Kaggle, check the cholesterol panel and electrolyte panel for collinearity.
 - Note potential target leakage candidates in Kaggle (e.g., gfr, acr, proteininurine are diagnostic-adjacent) — flag for later scrutiny, do not drop yet.
 
-#9. Distribution Shift / Comparability Notes
+## 9. Distribution Shift / Comparability Notes
 - Compare feature distributions between UCI and BD-KDD for shared columns (mean/std/quantiles) to assess whether they are drawn from similar populations — informs whether merging is statistically sound.
 - Document that Kaggle's feature set (lifestyle, socioeconomic, medication, environmental) represents a different data-generating process; any cross-dataset use would be transfer, not pooling.
 
