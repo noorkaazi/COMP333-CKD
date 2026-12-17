@@ -1,6 +1,6 @@
 Part A: Starting the testing stage from scratch
 Prompt 1
-I'm working on a binary classification project that predicts chronic kidney disease (CKD) from three integrated datasets. I'm responsible for the testing stage. Our main metric is F1 with CKD as the positive class. What should a good testing stage include for a classification pipeline? What mistakes do students commonly make here?
+I'm working on a binary classification project that predicts chronic kidney disease (CKD) from three integrated datasets. I'm responsible for the testing stage. Our main metric is F1 with CKD as the positive class. What should a good testing stage include for a classification pipeline? 
 
 Prompt 2
 Our project requires reporting the improvement in F1 over a baseline after each data preparation step (cleaning, transformation, feature selection). How should we use the held-out test set for this without using it to make decisions?
@@ -27,10 +27,10 @@ Prompt 9
 Write a testing cell for Google Colab. It should assume fitted scikit-learn pipelines already exist for four cumulative stages and two models, along with X_test, y_test and source_test. It should report F1, precision, recall, specificity and balanced accuracy for each stage, the change from baseline, an always-predict-CKD comparator, results per source, and save the tables as CSV.
 
 Prompt 10
-Here are our test results: [paste the tables]. Interpret them. Is anything suspicious? What can we honestly claim in our report, and what should we not claim?
+Here are our test results. Interpret them. Is anything suspicious? What can we honestly claim in our report, and what should we not claim?
 
 Prompt 11
-Another AI reviewed our testing approach and said: [paste its answer]. Which of its points are correct, which are wrong, and what did it miss?
+Another AI reviewed our testing approach and said. Which of its points are correct, which are wrong, and what did it miss?
 
 Part B: Follow-up prompts on our actual results
 Prompt 12
@@ -61,4 +61,4 @@ Prompt 20
 Summarise the 5 most important things a grader should check to trust our testing results, in one sentence each.
 
 Prompt 21
-Here is our improvement table [paste section 4.1 of testing-analysis.md]. Suggest how to present it on one slide so the always-predict-CKD comparator is impossible to miss.
+Here is our improvement table. Suggest how to present it on one slide so the always-predict-CKD comparator is impossible to miss.
