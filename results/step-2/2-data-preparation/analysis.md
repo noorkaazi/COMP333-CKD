@@ -2,9 +2,9 @@
 
 ## Objective
 
-The purpose of this stage is to prepare the integrated chronic kidney disease (CKD) datasets from the data integration step for machine learning. This involves identifying and addressing data quality issues such as missing values, inconsistent encodings, invalid records, and potential outliers, then converting attributes into consistent formats, and selecting features that may be useful for prediction.
+The purpose of the data preparation stage in the context of this classification task is to prepare the integrated chronic kidney disease (CKD) datasets from the data integration step for machine learning. This involves identifying and addressing data quality issues such as missing values, inconsistent encodings, invalid records, and potential outliers; converting attributes into consistent formats; and lastly selecting features that may be useful for prediction.
 
-Throughout this process, we are mindful of the differences between the three datasets and aim to preserve the meaning of the original data. We aim to avoid unsupported assumptions and any potential data leakage.
+Throughout this process, we are mindful of the differences between the three datasets and aim to preserve the original data's meaning as well as avoid unsupported assumptions and potential data leakage. The recommendations from both LLMs were fairly evaluated, adopted or modified where appropriate, and we applied our own judgment when additional methods or implementation decisions were necessary.
 
 | **LLM** | **Model Identification** |
 | --- | --- |
@@ -13,7 +13,7 @@ Throughout this process, we are mindful of the differences between the three dat
 
 ## LLM Recommendations
 
-We provided both LLMs with three prompts that cover data cleaning, transformation, and feature selection. Please refer to the accompanying prompts and responses under prompts/step-2/data-preparation for more details. Here is a summary of the recommendations.
+We provided both LLMs with three prompts that cover data cleaning, transformation, and feature selection. Please refer to the accompanying prompts and responses under prompts/step-2/2-data-preparation for more details. Here is a summary of the recommendations.
 
 ### 1. Data Cleaning
 
@@ -33,7 +33,7 @@ We provided both LLMs with three prompts that cover data cleaning, transformatio
 - Add a column to identify measurements estimated from numerical intervals.
 
 **Comparison:**
-Both models recommended very similar steps to handle missing values, duplicates, and outliers. The main difference was that DeepSeek suggested performing imputation and outlier detection separately for each dataset, while ChatGPT focused more on preventing data leakage by calculating imputation values from the training data.
+Both models have recommended very similar steps to handle missing values, duplicates, and outliers.  However, DeepSeek suggested performing imputation and outlier detection separately for each dataset to account for different groups of patients, and their measurements may have different distributions or may have been collected differently, whereas ChatGPT was more focused on preventing data leakage by calculating imputation values only from the training data.
 
 ### 2. Data Transformation
 
@@ -54,7 +54,7 @@ Both models recommended very similar steps to handle missing values, duplicates,
 - Check for potential data leakage.
 
 **Comparison:**
-Both models recommended standardizing data types and binary values while keeping the target variables separate for the time being. ChatGPT was more focused on preserving the numerical intervals and their original meaning, whereas DeepSeek focused on validating the existing numerical values and identifying which measurements were estimates.
+Both models recommended standardizing data types and binary values while keeping the target variables separate because they represent different outcomes. ChatGPT focused on preserving numerical intervals because converting a range into a single value can lead to a loss of information. DeepSeek focused on validating the numerical values and identifying estimates as they may not be as accurate as actual measurements.
 
 ### 3. Feature Selection
 
@@ -75,71 +75,105 @@ Both models recommended standardizing data types and binary values while keeping
 - Exclude identifiers, target-derived attributes, and source information from the predictors.
 
 **Comparison:**
-Both models recommended retaining the five common clinical features and using correlation analysis to identify redundant features. DeepSeek proposed additional methods, such as VIF and testing the effect of removing individual features, while ChatGPT suggested measuring how much information each feature provides about the target and identifying features whose values never change.
+Both LLMs recommended retaining the five common clinical features and using correlation analysis to check whether any features provide similar information. DeepSeek suggested using additional methods, such as VIF, and testing whether removing individual features affects model performance. ChatGPT suggested measuring how useful each feature is for predicting the target and identifying features whose values never change, since these features provide no useful information for distinguishing between patients.
 
 ## Validation
 
 ### Data Cleaning
 
-- Missing values: We counted the missing values before and after imputation to verify that all five clinical features had no remaining missing values in the imputed copy.
-- Duplicates: We checked each original dataset for exact duplicate records and found none.
-- Functional dependencies: We tested relationships between attributes and found that patient IDs could correspond to multiple observations with different clinical measurements.
-- Outliers: Using the z-score method, we identified three sodium outliers and no outliers for age or hemoglobin.
+- Missing values: We counted the missing values for each of the six numerical features in the training data. Median imputation was performed within each training fold to prevent data leakage.
+- Duplicates: We checked for potential duplicate observations during the data integration stage, before splitting the data.
+- Outliers: Using the Z-score method with an absolute threshold of 3, we identified 29 potential outliers across the six features. We retained these values because unusual clinical measurements are not necessarily incorrect.
 
 ### Data Transformation
 
-- Numerical intervals: We compared the original interval values with their calculated midpoints to verify the conversion.
-- Binary encoding: We checked the unique values of diabetes and hypertension to confirm that all non-missing values were represented as numerical 0 and 1.
-- Data types: We verified that all five clinical features had numerical data types.
-- Target variables: We examined the distribution of each target and confirmed that they represented different prediction tasks.
+- Data types: We verified that all six clinical features had numerical data types.
+- Numerical scaling: We used StandardScaler to standardize numerical features because their values have different ranges. The scaling parameters were calculated using the training data within each fold.
+- Model performance: We evaluated both classifiers using five-fold cross-validation to measure the effect of standardization on their F1-scores.
 
 ### Feature Selection
 
-- Attribute compatibility: We compared the definitions and representations of attributes across the three datasets.
-- Correlation analysis: We generated a Pearson correlation matrix to identify the redundant features.
-- Redundancy: No feature pairs had an absolute correlation of 0.9 or greater, so we provisionally retained all five features.
+- Attribute compatibility: We retained six clinical features that were available and compatible across the three datasets.
+- Correlation analysis: We generated a Pearson correlation matrix to check whether any features provided similar information.
+- Feature relevance: We used ANOVA F-scores through SelectKBest to rank the six features based on their relationship with the target variable.
+- Selected features: Both fitted pipelines selected age, serum creatinine, blood urea, and sodium. Potassium and hemoglobin were excluded.
+- Model performance: We evaluated both classifiers after feature selection to determine whether reducing the number of features improved their F1-scores.
 
 ## Our Judgment and Modifications
 
-For data cleaning, we opted for median imputation for numerical attributes because the median is less affected by extreme values. We used mode imputation for binary attributes. Although DeepSeek suggested performing imputation separately for each dataset, our initial implementation used the entire integrated dataset for exploratory analysis. We exported the data before imputation so that the modelling stage could calculate imputation values from the training data and avoid data leakage.
+For data cleaning, we opted for median imputation for numerical attributes because the median is less affected by extreme values. Following ChatGPT's recommendation, we calculated the median within each training fold to avoid data leakage. Although DeepSeek suggested performing imputation separately for each dataset, we decided to use pooled statistics to maintain a consistent preprocessing procedure across the integrated dataset. Mode imputation was no longer necessary because all six predictors in the revised dataset are numerical.
 
-We checked for duplicate records and looked for functional dependencies. Since some patients had multiple entries with different measurements, we decided not to remove records based on patient IDs as they are distinct. For outlier detection, we used the z-score method rather than implementing multiple detection methods. We kept the sodium outliers because unusual medical measurements are not necessarily incorrect.
+For outlier detection, we used the z-score method rather than implementing multiple detection methods. We followed DeepSeek's recommendation to retain unusual observations because unusual medical measurements are not necessarily incorrect. Duplicate records were already checked during the data integration stage, so we did not repeat this process during data preparation.
 
-For data transformation, we standardized binary attributes to numerical values and converted numerical intervals into midpoint estimates where possible. We excluded any attributes whose representations were not compatible across the datasets. We also kept the target variables separate because CKD risk, CKD diagnosis, and early CKD do not necessarily represent the same outcome.
+For data transformation, the revised integrated dataset already contained numerical attributes with consistent representations. Therefore, converting numerical intervals into midpoint estimates and encoding binary predictors were no longer necessary. Based on ChatGPT's recommendation to apply numerical scaling where appropriate, we decided to use StandardScaler because the six clinical features have different numerical ranges. We fitted the scaler within each training fold to avoid data leakage.
 
-For feature selection, we initially retained age, hemoglobin, sodium, diabetes, and hypertension based on their compatibility across the three datasets. We then used Pearson correlation to check whether any of these features contained highly redundant information. Since no feature pairs had an absolute correlation of 0.9 or greater, we provisionally retained all five.
+For feature selection, we initially retained age, serum creatinine, blood urea, sodium, potassium, and hemoglobin based on their compatibility across the three datasets. Following the recommendations of both LLMs, we used Pearson correlation to check whether any features provided similar information. However, correlation between features alone does not tell us how useful each feature is for predicting the target.
 
-Both LLMs suggested additional statistical methods; however, we kept correlation analysis as our initial approach because further feature relevance analysis and scaling decisions were left to the modelling stage, where we could evaluate their actual effects on predictive performance.
+Although both LLMs suggested additional statistical methods, we decided to use SelectKBest with ANOVA F-scores to rank the six features based on their relationship with the target variable. We independently chose to retain the four highest-ranked features to evaluate whether a smaller feature set could maintain or improve model performance.
+
+Finally, we evaluated the effect of each data preparation step using five-fold cross-validation and F1-score. We applied the preparation steps cumulatively so that we could compare the effect of cleaning, transformation, and feature selection on both classifiers under consistent conditions.
 
 ## Measured Effects
+
 ### Data Quality
 
 | **Check** | **Before Preparation** | **After Preparation** | **Effect** |
 | --- | ---: | ---: | --- |
-| Total observations | 70,392 | 70,392 | No observations removed in the saved notebook |
-| Duplicate records | 0 | 0 | No duplicate records required removal |
-| Missing age values | 1,101 | 0 | Median imputation |
-| Missing hemoglobin values | 1,801 | 0 | Median imputation |
-| Missing sodium values | 7 | 0 | Median imputation |
-| Missing diabetes values | 2 | 0 | Mode imputation |
-| Missing hypertension values | 2 | 0 | Mode imputation |
-| Invalid binary values | Not measured | 0 | All non-missing binary values standardized to 0 or 1 |
-| Outliers removed | 0 | 0 | Three sodium outliers detected and retained |
-| Number of columns | 96 | 11 | Retained five clinical features, two identifiers and four target columns |
+| Total observations | 3,047 | 3,047 | No observations removed |
+| Training observations | 2,437 | 2,437 | Training partition retained |
+| Testing observations | 610 | 610 | Testing partition retained |
+| Cross-source duplicate matches | 0 | 0 | No matching complete records identified |
+| Missing age values | 5 | Imputed | Median imputation |
+| Missing serum creatinine values | 14 | Imputed | Median imputation |
+| Missing blood urea values | 16 | Imputed | Median imputation |
+| Missing sodium values | 71 | Imputed | Median imputation |
+| Missing potassium values | 72 | Imputed | Median imputation |
+| Missing hemoglobin values | 41 | Imputed | Median imputation |
+| Potential outliers | 29 | 29 retained | No outliers removed |
+| Number of predictors | 6 | 4 | Potassium and hemoglobin excluded |
 
-A total of 2,913 missing feature values were addressed in the 
-exploratory imputed dataset. The exported dataset retains its missing 
-values so that imputation can be performed using the training data 
-during modelling.
+A total of 219 missing feature values were identified in the training data. These values were addressed through median imputation within the preprocessing pipeline. The median was calculated separately within each training fold to prevent data leakage.
+
+The z-score analysis identified 29 potentially unusual feature values. We retained these values because unusual clinical measurements are not necessarily incorrect.
+
+### Outlier Detection
+
+| **Feature** | **Number of Potential Outliers** |
+| --- | ---: |
+| Age | 0 |
+| Serum creatinine | 7 |
+| Blood urea | 7 |
+| Sodium | 13 |
+| Potassium | 2 |
+| Hemoglobin | 0 |
+| **Total** | **29** |
+
+### Model Performance
+
+We evaluated the effect of each data preparation step using the mean F1-score obtained through five-fold cross-validation.
+
+| **Preparation Stage** | **Logistic Regression F1** | **Random Forest F1** |
+| --- | ---: | ---: |
+| Baseline | 0.6642 | 0.8670 |
+| Cleaning | 0.6818 | 0.8700 |
+| Transformation | 0.6943 | 0.8683 |
+| Feature selection | 0.6826 | 0.8543 |
+
+Data cleaning improved the cross-validation F1-score of both classifiers. Numerical standardization further improved Logistic Regression, but had little effect on Random Forest. This is expected because Logistic Regression is sensitive to differences in feature scales, whereas Random Forest makes predictions using decision trees.
+
+Feature selection reduced the cross-validation F1-score of both classifiers compared with the transformation stage. This suggests that the excluded features may still contain useful information for prediction.
 
 ### LLM Comparison
 
 | **Method** | **ChatGPT** | **DeepSeek** | **Final Implementation** |
 | --- | --- | --- | --- |
-| Missing-value treatment | Median and mode imputation using training data | Median and mode imputation separately for each source | Median and mode imputation for exploratory analysis |
-| Duplicate detection | Exact duplicate detection | Exact duplicate and repeated patient analysis | Exact duplicate detection and functional dependency analysis |
-| Outlier detection | Z-score and IQR | Z-score separately for each source | Z-score with an absolute threshold of 3 |
-| Interval transformation | Preserve boundaries and calculate optional midpoints | Preserve information about estimated measurements | Convert numerical intervals into midpoint estimates |
-| Binary encoding | Standardize to 0 and 1 | Validate numerical binary values | Standardize and verify numerical 0 and 1 |
-| Numerical scaling | Apply depending on the model | Defer to modelling | Deferred to modelling |
-| Feature selection | Correlation, mutual information and constant feature detection | Correlation, VIF and feature ablation | Attribute compatibility and Pearson correlation |
+| Missing-value treatment | Median and mode imputation using training data | Median and mode imputation separately for each source | Pooled median imputation within each training fold |
+| Duplicate detection | Exact duplicate detection | Exact duplicate detection | Cross-source duplicate screening during integration |
+| Functional dependencies | Check relationships between attributes | — | Not implemented in the revised preparation stage |
+| Outlier detection | Z-score and IQR | Z-score separately for each source | Pooled training-data Z-scores with an absolute threshold of 3 |
+| Outlier treatment | Investigate unusual observations | Flag unusual values rather than automatically removing them | All flagged observations retained |
+| Interval transformation | Preserve boundaries and calculate optional midpoints | Identify estimated measurements | Not required in the revised dataset |
+| Binary encoding | Standardize to 0 and 1 | Validate numerical binary values | Not required for the six numerical predictors |
+| Numerical scaling | Apply depending on the model | Defer to modelling | StandardScaler fitted within each training fold |
+| Feature selection | Correlation, mutual information, and constant feature detection | Correlation, VIF, and feature ablation | Pearson correlation and ANOVA F-scores using SelectKBest |
+| Number of selected features | Based on feature compatibility and relevance | Initially retain common features | Four highest-ranked features selected based on team judgment |
