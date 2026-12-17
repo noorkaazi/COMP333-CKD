@@ -5,35 +5,6 @@ You have already implemented most of the necessary training functions in Section
 ## **1. Model selection based on your existing results**
 
 Your previous sections produced the following cross-validation F1-scores:
-
-Logistic Regression
-
-Random Forest
-
-**Baseline**
-
-0.6642
-
-0.8670
-
-**Cleaning**
-
-0.6818
-
-**0.8700**
-
-**Transformation**
-
-0.6943
-
-0.8683
-
-**Feature selection**
-
-0.6826
-
-0.8543
-
 Mean F1-score from five-fold cross-validation on the training partition. Scale: 0–1.
 
 | Preparation stage | Logistic Regression | Random Forest |
@@ -61,8 +32,6 @@ The difference between cleaning and transformation for Random Forest is small, s
 ## **2. Section 6 – Modelling**
 
 Here is what I recommend adding directly to your Google Colab notebook, divided into Markdown and code cells to remain consistent with your previous sections.
-
-### **Markdown cell — 6. Modelling**
 
 ## 6. Modelling
 
