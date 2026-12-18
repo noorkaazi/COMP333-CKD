@@ -81,7 +81,7 @@ Both LLMs recommended retaining the five common clinical features and using corr
 
 ### Data Cleaning
 
-- Missing values: We counted how many missing values each of the six features had and replaced them with the median of that corresponding feature, using only the training data in each fold to avoid data leakage.
+- Missing values: We counted how many missing values each of the six features had (in the training set) and replaced them with the median of that corresponding feature, using only the training data in each fold to avoid data leakage.
 - Duplicates: We checked for potential duplicate observations during the data integration stage before splitting the data.
 - Outliers: Using the Z-score method with an absolute threshold of 3 to identify a total of 29 values that were more than three standard deviations away from the mean. We kept these values because unusual medical measurements are not necessarily wrong.
 
@@ -101,17 +101,17 @@ Both LLMs recommended retaining the five common clinical features and using corr
 
 ## Our Judgment and Modifications
 
-For data cleaning, we opted for median imputation for numerical attributes because the median is less affected by extreme values. Following ChatGPT's recommendation, we calculated the median within each training fold to avoid data leakage. Although DeepSeek suggested performing imputation separately for each dataset, we decided to use pooled statistics to maintain a consistent preprocessing procedure across the integrated dataset. Mode imputation was no longer necessary because all six predictors in the revised dataset are numerical.
+- For data cleaning, we followed ChatGPT's recommendation to use median imputation within each training fold to avoid data leakage.
+- We used pooled statistics instead of DeepSeek's source-specific approach for consistency across the datasets.
+- We also used Z-scores and followed DeepSeek's recommendation to retain unusual values.
+- For data transformation, we used ChatGPT's scaling recommendation and used StandardScaler because the numerical features have different ranges.
+- Binary encoding and midpoint estimation is no longer necessary.
 
-For outlier detection, we used the z-score method rather than implementing multiple detection methods. We followed DeepSeek's recommendation to retain unusual observations because unusual medical measurements are not necessarily incorrect. Duplicate records were already checked during the data integration stage, so we did not repeat this process during data preparation.
+- For feature selection, we retained six clinical attributes based on their availability and compatibility across the three datasets
+- We followed both LLMs' recommendation to use Pearson correlation to identify potentially redundant features.
+- We used our own judgment to apply SelectKBest with ANOVA F-scores and reduced it to the four highest-ranked features.
 
-For data transformation, the revised integrated dataset already contained numerical attributes with consistent representations. Therefore, converting numerical intervals into midpoint estimates and encoding binary predictors were no longer necessary. Based on ChatGPT's recommendation to apply numerical scaling where appropriate, we decided to use StandardScaler because the six clinical features have different numerical ranges. We fitted the scaler within each training fold to avoid data leakage.
-
-For feature selection, we initially retained age, serum creatinine, blood urea, sodium, potassium, and hemoglobin based on their compatibility across the three datasets. Following the recommendations of both LLMs, we used Pearson correlation to check whether any features provided similar information. However, correlation between features alone does not tell us how useful each feature is for predicting the target.
-
-Although both LLMs suggested additional statistical methods, we decided to use SelectKBest with ANOVA F-scores to rank the six features based on their relationship with the target variable. We independently chose to retain the four highest-ranked features to evaluate whether a smaller feature set could maintain or improve model performance.
-
-Finally, we evaluated the effect of each data preparation step using five-fold cross-validation and F1-score. We applied the preparation steps cumulatively so that we could compare the effect of cleaning, transformation, and feature selection on both classifiers under consistent conditions.
+The LLM recommendations helped us improve our preprocessing approach and prevent data leakage. Cleaning improved the cross-validation F1-scores of both classifiers, while scaling further improved Logistic Regression. However, feature selection reduced both scores, showing that additional preparation does not always improve model performance.
 
 ## Measured Effects
 
@@ -130,7 +130,7 @@ Finally, we evaluated the effect of each data preparation step using five-fold c
 | Missing potassium values | 72 | Imputed | Median imputation |
 | Missing hemoglobin values | 41 | Imputed | Median imputation |
 | Potential outliers | 29 | 29 retained | No outliers removed |
-| Number of predictors | 6 | 4 | Potassium and hemoglobin excluded |
+| Number of predictors | 6 | 4 | Potassium and hemoglobin excluded (only during the feature selection stage)|
 
 A total of 219 missing feature values were identified in the training data. These values were addressed through median imputation within the preprocessing pipeline. The median was calculated separately within each training fold in order to prevent data leakage.
 
