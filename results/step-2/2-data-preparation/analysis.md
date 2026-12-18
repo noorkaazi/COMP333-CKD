@@ -81,23 +81,23 @@ Both LLMs recommended retaining the five common clinical features and using corr
 
 ### Data Cleaning
 
-- Missing values: We counted the missing values for each of the six numerical features in the training data. Median imputation was performed within each training fold to prevent data leakage.
-- Duplicates: We checked for potential duplicate observations during the data integration stage, before splitting the data.
-- Outliers: Using the Z-score method with an absolute threshold of 3, we identified 29 potential outliers across the six features. We retained these values because unusual clinical measurements are not necessarily incorrect.
+- Missing values: We counted how many missing values each of the six features had and replaced them with the median of that corresponding feature, using only the training data in each fold to avoid data leakage.
+- Duplicates: We checked for potential duplicate observations during the data integration stage before splitting the data.
+- Outliers: Using the Z-score method with an absolute threshold of 3 to identify a total of 29 values that were more than three standard deviations away from the mean. We kept these values because unusual medical measurements are not necessarily wrong.
 
 ### Data Transformation
 
 - Data types: We verified that all six clinical features had numerical data types.
-- Numerical scaling: We used StandardScaler to standardize numerical features because their values have different ranges. The scaling parameters were calculated using the training data within each fold.
-- Model performance: We evaluated both classifiers using five-fold cross-validation to measure the effect of standardization on their F1-scores.
+- Numerical scaling: We used StandardScaler to ensure that the numerical features were standardized (since their values have different ranges). We only used the training data in each fold to calculate the mean and standard deviation.
+- Model performance: We evaluated both classifiers using five-fold cross-validation to check whether scaling the features improved the F1-scores across classifiers.
 
 ### Feature Selection
 
 - Attribute compatibility: We retained six clinical features that were available and compatible across the three datasets.
-- Correlation analysis: We generated a Pearson correlation matrix to check whether any features provided similar information.
-- Feature relevance: We used ANOVA F-scores through SelectKBest to rank the six features based on their relationship with the target variable.
+- Correlation analysis: We used Pearson correlation to check whether any features provided similar information.
+- Feature relevance: We used SelectKBest with ANOVA F-scores to rank the six features based on how well they could distinguish between patients with and without CKD.
 - Selected features: Both fitted pipelines selected age, serum creatinine, blood urea, and sodium. Potassium and hemoglobin were excluded.
-- Model performance: We evaluated both classifiers after feature selection to determine whether reducing the number of features improved their F1-scores.
+- Model performance: We compared the F1-scores before and after feature selection to see if using fewer features improved the performance of either classifier.
 
 ## Our Judgment and Modifications
 
@@ -132,7 +132,7 @@ Finally, we evaluated the effect of each data preparation step using five-fold c
 | Potential outliers | 29 | 29 retained | No outliers removed |
 | Number of predictors | 6 | 4 | Potassium and hemoglobin excluded |
 
-A total of 219 missing feature values were identified in the training data. These values were addressed through median imputation within the preprocessing pipeline. The median was calculated separately within each training fold to prevent data leakage.
+A total of 219 missing feature values were identified in the training data. These values were addressed through median imputation within the preprocessing pipeline. The median was calculated separately within each training fold in order to prevent data leakage.
 
 The z-score analysis identified 29 potentially unusual feature values. We retained these values because unusual clinical measurements are not necessarily incorrect.
 
@@ -150,7 +150,7 @@ The z-score analysis identified 29 potentially unusual feature values. We retain
 
 ### Model Performance
 
-We evaluated the effect of each data preparation step using the mean F1-score obtained through five-fold cross-validation.
+We evaluated the effect of each data preparation step using the mean F1-score from the five-fold cross-validation.
 
 | **Preparation Stage** | **Logistic Regression F1** | **Random Forest F1** |
 | --- | ---: | ---: |
@@ -159,9 +159,9 @@ We evaluated the effect of each data preparation step using the mean F1-score ob
 | Transformation | 0.6943 | 0.8683 |
 | Feature selection | 0.6826 | 0.8543 |
 
-Data cleaning improved the cross-validation F1-score of both classifiers. Numerical standardization further improved Logistic Regression, but had little effect on Random Forest. This is expected because Logistic Regression is sensitive to differences in feature scales, whereas Random Forest makes predictions using decision trees.
+Data cleaning improved the cross-validation F1-score of both classifiers. Numerical standardization further improved Logistic Regression, but had little effect on Random Forest. This is the expected result since logistic regression is very sensitive to differences in feature scales, whereas Random Forest makes predictions using decision trees.
 
-Feature selection reduced the cross-validation F1-score of both classifiers compared with the transformation stage. This suggests that the excluded features may still contain useful information for prediction.
+Feature selection reduced the cross-validation F1-score of both classifiers compared with the transformation stage, suggesting that the excluded features may still contain useful information for prediction.
 
 ### LLM Comparison
 
