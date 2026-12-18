@@ -1,23 +1,25 @@
-## Baseline and Improvement *UPDATE PLZ*
+## Baseline and Improvement
 
-- **Model:** Logistic Regression
-- **Evaluation metric:** Binary F1-score
+- **Models:** Logistic Regression and Random Forest
+- **Evaluation metric:** Binary F1-score on the held-out test set
 - **Prediction target:** CKD diagnosis
-- **Dataset:** D2 — CKD Dataset V2
+- **Dataset:** Three integrated CKD datasets (3,047 observations)
 - **Train/test split:** 80/20, stratified, with random state 42
+
+Please note that we chose to evaluate both Logistic Regression and Random Forest to compare how each data preparation step affects the performance of different classifiers.
+
+### Logistic Regression
 
 | Data Preparation Step | Baseline Score | New Score | Delta (New − Baseline) |
 | --- | ---: | ---: | ---: |
-| Cleaning | 1.000 | 1.000 | 0.000 |
-| Transformation | 1.000 | 0.889 | -0.111 |
-| Feature Selection | 1.000 | 0.902 | -0.098 |
+| Cleaning | 0.6482 | 0.6740 | +0.0258 |
+| Transformation | 0.6482 | 0.6886 | +0.0404 |
+| Feature selection | 0.6482 | 0.7005 | +0.0523 |
 
-### Analysis
+### Random Forest
 
-- **Cleaning:** The F1-score remained unchanged because no duplicate or outlier records were removed.
-
-- **Transformation:** The F1-score decreased from 1.000 to 0.889 because converting intervals into numerical estimates changed how the original information was represented.
-
-- **Feature selection:** Reducing the number of features from nine to five improved the F1-score from 0.889 to 0.902 since the retained features were also more compatible across the three datasets.
-
-Even though the final model did not outperform the baseline, data preparation improved consistency and compatibility across the datasets.
+| Data Preparation Step | Baseline Score | New Score | Delta (New − Baseline) |
+| --- | ---: | ---: | ---: |
+| Cleaning | 0.8583 | 0.8545 | -0.0039 |
+| Transformation | 0.8583 | 0.8512 | -0.0071 |
+| Feature selection | 0.8583 | 0.8412 | -0.0171 |
