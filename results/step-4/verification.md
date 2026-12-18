@@ -7,13 +7,13 @@
 
 Data preparation improved Logistic Regression's test F1-score but slightly reduced Random Forest's test F1-score. The direct LLM predictions produced competitive results but were not clearly better than our trained classifiers.
 
-## LLM Knowledge of the Dataset
+### LLM Knowledge of the Dataset
 
 We provided both LLMs with the following prompt to check their knowledge of the dataset:
 
 > Based on your understanding of your task and of the data, describe what these columns mean/represent: pcc, ba and bgr.
 
-### Comparison of Responses
+**Comparison of Responses**
 
 | Attribute | ChatGPT | DeepSeek |
 | --- | --- | --- |
